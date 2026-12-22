@@ -1155,7 +1155,7 @@ html:not(.light) .pgo{color:var(--bg)}
 .pd-check{background:var(--hero);color:var(--onhero)}
 .btn.quizbtn,.gbtn,html.light .btn.quizbtn,html.light .gbtn{background:var(--accent)!important;color:var(--bg)!important}
 .annfab{border-radius:14px!important}
-body:has(.lab-hero) .annfab{display:none}
+body:has(.hm) .annfab{display:none}
 @media(min-width:900px){
  .hm-in{display:grid;grid-template-columns:5fr 7fr;grid-template-areas:"tabs tabs" "tx stage" "go stage";column-gap:32px;grid-template-rows:auto 1fr auto}
  .hm-tabs{grid-area:tabs}.hm-tx{grid-area:tx;align-self:end;padding-bottom:28px}.hm-hero .lab-stage{grid-area:stage;height:430px;margin:0}.hm-go{grid-area:go;align-self:start;margin-bottom:70px}
@@ -1168,6 +1168,23 @@ body:has(.lab-hero) .annfab{display:none}
 .pxp{font-size:13.5px;color:var(--muted);white-space:nowrap}.pxp[hidden]{display:none}
 .pback[hidden]{display:none}
 .pstage:has(.lab),.pstage:has(.lab) *{transform-style:flat}.pstage:has(.lab){animation:none!important}
+
+/* chapter picker */
+.hm-pick{background:var(--mat);color:#fff;margin-inline:calc(50% - 50vw);padding:14px max(16px,calc(50vw - 540px)) 24px}
+.hm-pick h1{font:700 clamp(27px,7.4vw,40px)/1.35 var(--disp);margin:0 0 14px;color:#fff}
+.hm-g{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.hm-g a{display:flex;flex-direction:column;background:rgba(255,255,255,.12);border-radius:16px;padding:12px 14px 14px;color:#fff;text-decoration:none;transition:transform .12s,background .15s}
+.hm-g a:active{transform:scale(.97)}.hm-g a:hover{background:rgba(255,255,255,.2)}
+.hm-g img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}
+.hm-ch{font:800 30px/1.15 var(--disp);color:var(--hero);text-align:right}
+html .hm-g .hm-ch{color:#fff}
+.hm-g b{font:600 15.5px/1.5 var(--ar);margin-top:2px;min-height:3em}
+.hm-g small{font-size:13px;opacity:.88;margin-top:4px}
+.hm-g i{height:5px;border-radius:5px;background:rgba(255,255,255,.25);margin-top:9px;overflow:hidden}.hm-g u{display:block;height:100%;background:var(--hero)}
+.hm-pick .hm-go{margin-top:14px}
+.hm-back{align-self:flex-start;color:#fff;text-decoration:none;font-size:15px;padding:10px 0 12px}
+.hm-tx .hm-ch{display:block;color:#fff}
+@media(min-width:900px){.hm-g{grid-template-columns:repeat(4,1fr);gap:16px}.hm-pick{padding-top:28px;padding-bottom:36px}.hm-pick .hm-go{max-width:460px}.hm-in{grid-template-areas:"back back" "tx stage" "go stage"}.hm-back{grid-area:back}}
 </style>
 </head>
 <body>
@@ -6371,28 +6388,33 @@ function vNotes(n){
   return h;
 }
 /* ================= HOME ================= */
-var LEADS={"t4": ["t4/5", 2], "t5": ["t5/6", 5], "t6": ["t6/6", 0], "t7": ["t7/2", 0]},TABK="bm227Final.tab";
+var LEADS={"t4": ["t4/5", 2], "t5": ["t5/6", 5], "t6": ["t6/6", 0], "t7": ["t7/2", 0]};
+function clT(x){return x.replace(/^[^\u0600-\u06FF«A-Za-z0-9]+/,"");}
 function vHome(){
+  var p=parts(),T=p[0]==="home"&&p[1]?topic(p[1]):null;if(T&&T.grp!=="rv")return vChapter(T);
   setTitle("");
-  var main=C.topics.filter(function(t){return t.grp!=="rv";}),p=parts(),sel=p[1];
-  if(!sel){try{sel=localStorage.getItem(TABK);}catch(e){}}
-  var T=main.filter(function(t){return t.id===sel;})[0]||main.filter(function(t){return S.last&&S.last.t===t.id;})[0]||main[0];
-  try{localStorage.setItem(TABK,T.id);}catch(e){}
-  var n=T.pages.length,d=doneList(T.id).length,nx=d===n?1:nextPage(T.id),L=LEADS[T.id],cl=function(x){return x.replace(/^[^\u0600-\u06FF«A-Za-z0-9]+/,"");};
-  var h='<div class="hm"><section class="hm-hero lab lab-hero" data-l3="'+L[0]+'" data-step="'+L[1]+'"><div class="hm-in"><nav class="hm-tabs" aria-label="المواضيع">'+main.map(function(X){var dd=doneList(X.id).length;return '<a href="#home/'+X.id+'"'+(X.id===T.id?' aria-current="true"':'')+'><b dir="ltr">'+X.id.toUpperCase()+'</b><i><u style="width:'+Math.round(dd*100/X.pages.length)+'%"></u></i></a>';}).join("")+'</nav>';
-  h+='<div class="hm-tx"><h1>'+TAR[T.id]+'</h1><p dir="ltr">'+esc(T.title.replace(/^(Lecture|Topic) \d+ — /,"").replace(/\s*\(.*\)$/,""))+'</p></div>';
-  h+='<div class="lab-stage"><img class="lab-ph" alt="" src="'+((window.LABTH||{})[L[0]]||"")+'"></div>';
-  h+='<a class="hm-go" href="'+lessonHref(T.id,nx)+'"><b>'+(d===0?'ابدأ':d===n?'راجع من البداية':'كمّل')+'</b><span>'+cl(T.pages[nx-1].ta)+'</span></a></div></section>';
-  h+='<div class="hm-hd"><h2 class="hm-h">أقسام '+ORD[T.id]+'</h2><span>'+(d?'خلصت '+N(d)+' من '+N(n):N(n)+' أقسام')+(XP.xp?'، '+N(XP.xp)+' نقطة':'')+'</span></div><ol class="hm-list">';
-  T.pages.forEach(function(P,i){var k=i+1,ok=isDone(T.id,k),th=(window.LABTH||{})[T.id+"/"+k];
-    h+='<li><a class="'+(ok?'ok':k===nx?'now':'')+'" href="'+lessonHref(T.id,k)+'"><span class="hm-n">'+(ok?'✓':N(k))+'</span><span class="hm-t"><b>'+cl(P.ta)+'</b><small dir="ltr">'+esc(P.title)+'</small></span>'+(th?'<img class="hm-th" loading="lazy" alt="" src="'+th+'">':'<span class="hm-th no">'+(/🎮/.test(P.ta)?'العب':/🎯/.test(P.ta)?'مهم':'')+'</span>')+'</a></li>';});
-  h+='</ol>';
-  h+='<a class="hm-line hm-ex" href="#exam"><span><b>الفاينل التجريبي</b><small>توصيل، مقالي، كيس، ١٥ اختيار، ١٠ صح وخطأ</small></span><em>ابدأ</em></a>';
+  var main=C.topics.filter(function(t){return t.grp!=="rv";}),L=S.last,LT=L&&L.t?topic(L.t):null;
+  var h='<div class="hm hm-top"><section class="hm-pick"><h1>أي شابتر اليوم؟</h1><div class="hm-g">'+main.map(function(X){var n=X.pages.length,d=doneList(X.id).length;
+    return '<a href="#home/'+X.id+'"><img alt="" src="'+((window.LABTH||{})[LEADS[X.id][0]]||"")+'"><span class="hm-ch" dir="ltr">Ch '+X.n+'</span><b>'+TAR[X.id]+'</b><small>'+(d===n?'خلصته ✓':d?'خلصت '+N(d)+' من '+N(n):N(n)+' أقسام')+'</small><i><u style="width:'+Math.round(d*100/n)+'%"></u></i></a>';}).join("")+'</div>';
+  if(LT&&doneList(LT.id).length<LT.pages.length)h+='<a class="hm-go" href="'+lessonHref(LT.id,L.p||1)+'"><b>كمّل</b><span><bdi dir="ltr">Ch '+LT.n+'</bdi>، '+clT((LT.pages[(L.p||1)-1]||LT.pages[0]).ta)+'</span></a>';
+  h+='</section><a class="hm-line hm-ex" href="#exam"><span><b>الفاينل التجريبي</b><small>توصيل، مقالي، كيس، ١٥ اختيار، ١٠ صح وخطأ</small></span><em>ابدأ</em></a>';
   var rv=C.topics.filter(function(t){return t.grp==="rv";});
-  if(rv.length)h+='<h2 class="hm-h">مراجعة سريعة من الميد</h2><div class="hm-rv">'+rv.map(function(X){return '<a href="'+lessonHref(X.id,1)+'"><b dir="ltr">T'+X.n+'</b><span>'+TAR[X.id].replace(/^الفصل[^—]*—\s*/,"")+'</span></a>';}).join("")+'</div>';
+  if(rv.length)h+='<h2 class="hm-h">مراجعة سريعة من الميد</h2><div class="hm-rv">'+rv.map(function(X){return '<a href="'+lessonHref(X.id,1)+'"><b dir="ltr">Ch '+X.n+'</b><span>'+TAR[X.id].replace(/^الفصل[^—]*—\s*/,"")+'</span></a>';}).join("")+'</div>';
   h+='</div>';
   if(!storageOK)h+='<p class="small warnline">المتصفح يمنع حفظ التقدم (تصفح خاص).</p>';
   return h;
+}
+function vChapter(T){
+  setTitle(TAR[T.id]);
+  var n=T.pages.length,d=doneList(T.id).length,nx=d===n?1:nextPage(T.id),L=LEADS[T.id];
+  var h='<div class="hm"><section class="hm-hero lab lab-hero" data-l3="'+L[0]+'" data-step="'+L[1]+'"><div class="hm-in"><a class="hm-back" href="#home">→ كل الشباتر</a>';
+  h+='<div class="hm-tx"><span class="hm-ch" dir="ltr">Ch '+T.n+'</span><h1>'+TAR[T.id]+'</h1><p dir="ltr">'+esc(T.title.replace(/^(Lecture|Topic) \d+ — /,"").replace(/\s*\(.*\)$/,""))+'</p></div>';
+  h+='<div class="lab-stage"><img class="lab-ph" alt="" src="'+((window.LABTH||{})[L[0]]||"")+'"></div>';
+  h+='<a class="hm-go" href="'+lessonHref(T.id,nx)+'"><b>'+(d===0?'ابدأ':d===n?'راجع من البداية':'كمّل')+'</b><span>'+clT(T.pages[nx-1].ta)+'</span></a></div></section>';
+  h+='<div class="hm-hd"><h2 class="hm-h">الأقسام</h2><span>'+(d?'خلصت '+N(d)+' من '+N(n):N(n)+' أقسام')+'</span></div><ol class="hm-list">';
+  T.pages.forEach(function(P,i){var k=i+1,ok=isDone(T.id,k),th=(window.LABTH||{})[T.id+"/"+k];
+    h+='<li><a class="'+(ok?'ok':k===nx?'now':'')+'" href="'+lessonHref(T.id,k)+'"><span class="hm-n">'+(ok?'✓':N(k))+'</span><span class="hm-t"><b>'+clT(P.ta)+'</b><small dir="ltr">'+esc(P.title)+'</small></span>'+(th?'<img class="hm-th" loading="lazy" alt="" src="'+th+'">':'<span class="hm-th no">'+(/🎮/.test(P.ta)?'العب':/🎯/.test(P.ta)?'مهم':'')+'</span>')+'</a></li>';});
+  return h+'</ol></div>';
 }
 
 /* ================= TOPIC HUB ================= */
@@ -6451,7 +6473,7 @@ function vLesson(T,pn){
   else if(a){steps.forEach(function(s,k){if(s.k==="blk")s.b.forEach(function(B){if(B._anchor===a)si=k;});});}
   S.last={t:t,p:pn};save();setTitle(ORD[t]+"، "+P.ta);
   var s=steps[si],key=t+"/"+pn+"/"+si,tc='--tc:var(--c'+T.n+')';
-  var h='<div class="player" style="'+tc+'"><div class="ptop"><a class="pclose" href="#home" aria-label="خروج">✕</a><div class="pbar">'+steps.map(function(_,k){return '<i class="'+(k<si?'ok':k===si?'on':'')+'"></i>';}).join("")+'</div><button class="pen-en" onclick="document.documentElement.classList.toggle(\'showen\')" aria-label="English">EN</button><span class="pxp" id="pxp"'+(XP.xp?'':' hidden')+'>'+N(XP.xp)+' نقطة</span></div>';
+  var h='<div class="player" style="'+tc+'"><div class="ptop"><a class="pclose" href="#home/'+(T.grp==="rv"?"":t)+'" aria-label="خروج">✕</a><div class="pbar">'+steps.map(function(_,k){return '<i class="'+(k<si?'ok':k===si?'on':'')+'"></i>';}).join("")+'</div><button class="pen-en" onclick="document.documentElement.classList.toggle(\'showen\')" aria-label="English">EN</button><span class="pxp" id="pxp"'+(XP.xp?'':' hidden')+'>'+N(XP.xp)+' نقطة</span></div>';
   h+='<div class="psec"><span class="pchip">'+ORD[t]+'، القسم '+N(pn)+' من '+N(Nn)+'</span><details class="pall"><summary>☰ الأقسام</summary><div class="pslist">'+T.pages.map(function(Pg,i){return '<a class="'+(i+1===pn?'cur':'')+(isDone(t,i+1)?' done':'')+'" href="'+lessonHref(t,i+1)+'"><b>'+N(i+1)+'</b>'+Pg.ta+(isDone(t,i+1)?' ✓':'')+'</a>';}).join("")+'</div></details></div>';
   h+='<div class="pstage" id="pstage">';
   var btn="",href="",act="";
@@ -6501,7 +6523,7 @@ document.addEventListener("click",function(e){
     if(navigator.vibrate&&!ok)try{navigator.vibrate(60);}catch(_){}
     var y=window.scrollY;render();window.scrollTo(0,y);return;}
   var f=e.target.closest("[data-finishhome]");
-  if(f){e.preventDefault();e.stopPropagation();var bb=f.getAttribute("data-finishhome").split("/");markDone(bb[0],+bb[1],true);go("#home");return;}
+  if(f){e.preventDefault();e.stopPropagation();var bb=f.getAttribute("data-finishhome").split("/");markDone(bb[0],+bb[1],true);go("#home/"+(topic(bb[0]).grp==="rv"?"":bb[0]));return;}
 },true);
 (function(){var sx=null,sy=0;
 document.addEventListener("touchstart",function(e){if(document.body.classList.contains("ann-on")||e.touches.length>1){sx=null;return;}var tg=e.target;if(!tg.closest||!tg.closest(".pstage")||tg.closest(".lab-stage,.game,.artsvg,select,input,textarea,.tblwrap,.mx,.popt,.flip")){sx=null;return;}sx=e.touches[0].clientX;sy=e.touches[0].clientY;},{passive:true});
