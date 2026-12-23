@@ -6623,6 +6623,13 @@ var TYPE_EN={oe:"Open-ended",ms:"Select the 4 correct",mcq:"Multiple choice",tf:
 /* ================= storage (defensive) ================= */
 var storageOK=true;
 function fresh(){return {v:2,last:null,done:{},fc:{},attempts:[],wrong:[],lab:{},act:{},mt:{},wq:{},calc:null,pert:null,sch:{},vis:null,mp:null,simMin:30,path:{}};}
+/* أي بيانات جاية من ملف: نشيل منها رموز HTML عشان ما تتحول لكود */
+function cleanDeep(v){
+  if(typeof v==="string")return v.replace(/[<>"`]/g,"");
+  if(Array.isArray(v))return v.map(cleanDeep);
+  if(v&&typeof v==="object"){var o={};Object.keys(v).forEach(function(k){if(k!=="__proto__")o[k.replace(/[<>"`]/g,"")]=cleanDeep(v[k]);});return o;}
+  return v;
+}
 function sanitize(o){
   var f=fresh(); if(!o||typeof o!=="object")return f;
   if(o.last&&typeof o.last==="object"&&topic(o.last.t)&&typeof o.last.p==="number")f.last={t:o.last.t,p:o.last.p};
@@ -8137,7 +8144,7 @@ function importProgress(ev){
   var rd=new FileReader();
   rd.onload=function(){try{var o=JSON.parse(rd.result);if(!o||typeof o!=="object"||!("done" in o))throw new Error("الملف ليس ملف تقدم");
     if(!confirm("استبدال تقدمك الحالي بالملف المستورد؟"))return;
-    S=sanitize(o);S.wrong=S.wrong.filter(function(id){return !!QMAP[id];});save();toast("تم استيراد التقدم ✓");render();}
+    S=sanitize(cleanDeep(o));S.wrong=S.wrong.filter(function(id){return !!QMAP[id];});save();toast("تم استيراد التقدم ✓");render();}
     catch(e){toast("تعذّر الاستيراد: "+e.message);}};
   rd.readAsText(f);
 }
